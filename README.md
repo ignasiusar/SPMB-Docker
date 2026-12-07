@@ -1,59 +1,357 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SPMB E-Kanisius — Docker Compose
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Repository ini berisi konfigurasi Docker untuk menjalankan aplikasi **SPMB E-Kanisius** berbasis Laravel menggunakan Docker Compose.
 
-## About Laravel
+Image aplikasi Laravel dibangun secara lokal menggunakan Dockerfile. Database menggunakan image resmi MySQL 8.0.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Komponen | Teknologi |
+|---|---|
+| Framework | Laravel 12 |
+| Runtime | PHP 8.2 |
+| Web Server | Apache |
+| Database | MySQL 8.0 |
+| Containerization | Docker |
+| Orchestration | Docker Compose |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Project Structure
 
-## Learning Laravel
+```text
+SPMB-Docker-Compose/
+├── app/
+├── bootstrap/
+├── config/
+├── database/
+├── docker/
+│   ├── entrypoint.sh
+│   └── php.ini
+├── public/
+├── resources/
+├── routes/
+├── storage/
+├── Dockerfile
+├── compose.yaml
+├── .dockerignore
+├── .env.example
+├── composer.json
+└── composer.lock
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Docker Configuration
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| File | Description |
+|---|---|
+| `Dockerfile` | Instruksi untuk membangun image Laravel berbasis PHP 8.2 dan Apache. |
+| `compose.yaml` | Mengatur service aplikasi dan database. |
+| `docker/entrypoint.sh` | Menjalankan persiapan aplikasi, migration, seeder, dan Apache. |
+| `docker/php.ini` | Konfigurasi PHP. |
+| `.dockerignore` | Menentukan file dan direktori yang tidak disertakan dalam Docker build context. |
+| `.env.example` | Template konfigurasi environment aplikasi. |
 
-## Laravel Sponsors
+## Architecture
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Docker Compose menjalankan dua service utama:
 
-### Premium Partners
+```text
+                Browser
+                   |
+                   v
+             Port 8081 (Host)
+                   |
+                   v
+          +-------------------+
+          |   Laravel (app)   |
+          |   PHP 8.2         |
+          |   Apache          |
+          +-------------------+
+                   |
+             Docker Network
+                   |
+                   v
+          +-------------------+
+          |    MySQL (db)     |
+          |    MySQL 8.0      |
+          +-------------------+
+                   |
+                   v
+               db_data
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+**Service `app`:**
+- Dibangun dari Dockerfile lokal.
+- Menjalankan Laravel menggunakan Apache.
+- Mengakses database melalui hostname `db`.
+- Menggunakan port internal 8080.
 
-## Contributing
+**Service `db`:**
+- Menggunakan image `mysql:8.0`.
+- Menyediakan database untuk aplikasi Laravel.
+- Menggunakan named volume `db_data` untuk persistensi data.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Requirements
 
-## Code of Conduct
+Pastikan perangkat sudah memiliki:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- Docker Engine
+- Docker Compose V2
+- Git (apabila menggunakan repository GitHub)
 
-## Security Vulnerabilities
+PHP, Composer, Apache, dan MySQL tidak perlu diinstal secara manual pada host karena kebutuhan runtime aplikasi disediakan melalui Docker image.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Installation & Setup
 
-## License
+### 1. Clone Repository
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+git clone <URL_REPOSITORY_DOCKER>
+cd SPMB-Docker-Compose
+```
+
+### 2. Prepare Environment
+
+Salin template environment:
+
+```bash
+cp .env.example .env
+```
+
+Edit file `.env`:
+
+```bash
+nano .env
+```
+
+Sesuaikan konfigurasi aplikasi dan database berdasarkan environment yang digunakan.
+
+Contoh konfigurasi:
+
+```env
+APP_NAME="SPMB E-Kanisius"
+APP_ENV=local
+APP_DEBUG=true
+APP_KEY=
+APP_URL=http://localhost:8081
+APP_TIMEZONE=Asia/Jakarta
+
+APP_PORT=8081
+
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=db_spmb
+DB_USERNAME=root
+DB_PASSWORD=your_database_password
+```
+
+Pastikan `DB_USERNAME` dan `DB_PASSWORD` sesuai dengan akun yang dikonfigurasi pada service MySQL di `compose.yaml`.
+
+### 3. Generate Application Key
+
+Jalankan:
+
+```bash
+docker compose run --rm --no-deps --entrypoint php app artisan key:generate --show
+```
+
+Salin key yang dihasilkan ke dalam `.env`:
+
+```env
+APP_KEY=base64:generated_application_key
+```
+
+Application key digunakan Laravel untuk kebutuhan enkripsi aplikasi.
+
+### 4. Build Docker Image
+
+Jalankan:
+
+```bash
+docker compose build
+```
+
+Docker akan membangun image aplikasi berdasarkan instruksi di Dockerfile, termasuk:
+- Instalasi PHP extensions.
+- Instalasi Composer.
+- Instalasi dependency Laravel.
+- Penyalinan source code aplikasi.
+- Konfigurasi Apache.
+
+Image MySQL akan diunduh dari Docker registry apabila belum tersedia secara lokal.
+
+### 5. Start Containers
+
+Jalankan:
+
+```bash
+docker compose up -d
+```
+
+Perintah ini menjalankan service aplikasi dan database di background.
+
+Untuk membangun image sekaligus menjalankan seluruh service dalam satu langkah, gunakan:
+
+```bash
+docker compose up --build -d
+```
+
+### 6. Verify Containers
+
+Periksa status container:
+
+```bash
+docker compose ps
+```
+
+Periksa log aplikasi:
+
+```bash
+docker compose logs app
+```
+
+Periksa log database:
+
+```bash
+docker compose logs db
+```
+
+Pastikan service aplikasi berjalan dan database memiliki status healthy.
+
+## Automatic Initialization
+
+Proyek ini menggunakan `docker/entrypoint.sh` sebagai script inisialisasi aplikasi.
+
+Ketika container `app` dijalankan, entrypoint melakukan beberapa proses:
+
+1. Mengatur konfigurasi port Apache.
+2. Membuat direktori storage dan cache yang diperlukan.
+3. Mengatur permission direktori aplikasi.
+4. Membuat symbolic link storage.
+5. Menjalankan Laravel database migration.
+6. Menjalankan `PameranSeeder` apabila demo seeding diaktifkan.
+7. Melakukan configuration, route, dan view caching.
+8. Menjalankan Apache sebagai proses utama container.
+
+Migration dan demo seeding dikendalikan melalui environment variable:
+
+```env
+AUTO_MIGRATE=true
+RUN_DEMO_SEED=true
+```
+
+Dengan konfigurasi tersebut, migration dan seeder dapat berjalan otomatis ketika container aplikasi dimulai.
+
+Untuk menjalankan migration secara manual:
+
+```bash
+docker compose exec app php artisan migrate
+```
+
+Untuk menjalankan seeder secara manual:
+
+```bash
+docker compose exec app php artisan db:seed --class=PameranSeeder
+```
+
+## Access Application
+
+Setelah container berjalan, aplikasi dapat diakses melalui:
+
+```text
+http://localhost:8081
+```
+
+Port host dapat disesuaikan melalui variabel `APP_PORT` pada `.env`.
+
+## Database Access
+
+Database menggunakan MySQL 8.0 dengan port internal `3306`.
+
+Untuk masuk ke MySQL CLI melalui container:
+
+```bash
+docker compose exec db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
+```
+
+Perintah SQL yang dapat digunakan:
+
+```sql
+SHOW DATABASES;
+
+USE db_spmb;
+
+SHOW TABLES;
+```
+
+Database menggunakan named volume agar data tetap tersedia setelah container dihentikan atau dibuat ulang.
+
+## Useful Docker Commands
+
+| Command | Function |
+|---|---|
+| `docker compose build` | Build Docker image. |
+| `docker compose up -d` | Menjalankan seluruh service. |
+| `docker compose down` | Menghentikan dan menghapus container beserta network Compose. |
+| `docker compose ps` | Melihat status container. |
+| `docker compose logs app` | Melihat log aplikasi. |
+| `docker compose logs db` | Melihat log database. |
+| `docker compose restart` | Restart service. |
+| `docker image ls` | Melihat daftar image. |
+| `docker ps -a` | Melihat seluruh container. |
+| `docker compose exec app bash` | Masuk ke shell container aplikasi. |
+
+**Catatan:** `docker compose down -v` akan menghapus named volume sehingga data database dapat hilang. Gunakan dengan hati-hati.
+
+## Troubleshooting
+
+**1. Database Connection Error**
+
+Pastikan konfigurasi berikut sesuai:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+```
+
+Jangan menggunakan `127.0.0.1` sebagai `DB_HOST` karena database berada di container berbeda.
+
+**2. APP_KEY is missing**
+
+Generate application key menggunakan perintah `key:generate --show`, lalu masukkan hasilnya ke `.env`.
+
+**3. Container Database Belum Healthy**
+
+Periksa log database:
+
+```bash
+docker compose logs db
+```
+
+**4. Laravel Storage Permission Error**
+
+Periksa konfigurasi direktori `storage` dan `bootstrap/cache`. Script entrypoint sudah menyediakan pengaturan permission untuk kedua direktori tersebut.
+
+**5. Database Credentials Changed**
+
+MySQL menggunakan konfigurasi inisialisasi ketika data directory pertama kali dibuat. Perubahan username atau password pada `.env` tidak otomatis mengubah akun pada database yang sudah memiliki data.
+
+Perbarui akun database sesuai kebutuhan tanpa menghapus volume yang sudah digunakan.
+
+## Important Notes
+
+- File `.env` tidak disertakan dalam repository. Gunakan `.env.example` sebagai template.
+- Jangan mengunggah password, application key, atau kredensial pribadi ke repository publik.
+- Image aplikasi Laravel dibangun secara lokal dari Dockerfile, bukan mengambil custom Laravel image dari Docker Hub.
+- Image MySQL menggunakan image resmi `mysql:8.0`.
+- Data database disimpan menggunakan Docker named volume.
+
+## Source Code
+
+Original application repository:
+
+https://github.com/Nuelll20/SPMB_Project
+
+---
+
+**SPMB E-Kanisius — Docker Compose Implementation**
